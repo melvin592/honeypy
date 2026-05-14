@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍯 HoneyPot Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00;
+            margin-bottom: 30px;
+            animation: glow 2s infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff00; }
+            to { text-shadow: 0 0 30px #00ff00, 0 0 60px #00ff00; }
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: #111;
+            border: 1px solid #00ff00;
+            border-radius: 10px;
+            padding: 20px 40px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0,255,0,0.2);
+        }
+        .stat-card h2 {
+            font-size: 3em;
+            color: #00ff00;
+        }
+        .stat-card p {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .attacker-card {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+        .attacker-card:hover {
+            border-color: #00ff00;
+            box-shadow: 0 0 15px rgba(0,255,0,0.1);
+        }
+        .attacker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .ip {
+            color: #ff4444;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        .badge {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.8em;
+            color: #888;
+        }
+        .section-title {
+            color: #888;
+            font-size: 0.8em;
+            margin: 10px 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .command-list {
+            background: #0a0a0a;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 0.85em;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #1a1a1a;
+        }
+        .command-item {
+            color: #00ff00;
+            padding: 2px 0;
+            border-bottom: 1px solid #1a1a1a;
+        }
+        .login-item {
+            color: #ffaa00;
+            padding: 2px 0;
+        }
+        .no-data {
+            text-align: center;
+            color: #444;
+            padding: 50px;
+            font-size: 1.2em;
+        }
+        .blink {
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .section-header {
+            font-size: 1.5em;
+            color: #00ff00;
+            margin: 20px 0 15px 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🍯 HoneyPot Dashboard</h1>
+<p style="text-align:center; color:#444; margin-bottom:20px;">
+    <span class="blink">●</span> LIVE MONITORING
+</p>
+
+<!-- STATS -->
+<div class="stats">
+    <div class="stat-card">
+        <h2>{{ total_attacks }}</h2>
+        <p>Total Attackers</p>
+    </div>
+    <div class="stat-card">
+        <h2>{{ total_logins }}</h2>
+        <p>Login Attempts</p>
+    </div>
+    <div class="stat-card">
+        <h2>{{ total_commands }}</h2>
+        <p>Commands Executed</p>
+    </div>
+</div>
+
+<!-- ATTACKERS -->
+<div class="section-header">🚨 Captured Attackers</div>
+
+{% if attackers %}
+    {% for ip, data in attackers.items() %}
+    <div class="attacker-card">
+        <div class="attacker-header">
+            <span class="ip">💀 {{ data.ip }}</span>
+            <div>
+                <span class="badge">{{ data.logins|length }} logins</span>
+                <span class="badge">{{ data.commands|length }} commands</span>
+            </div>
+        </div>
+
+        {% if data.logins %}
+        <div class="section-title">🔑 Login Attempts</div>
+        <div class="command-list">
+            {% for login in data.logins %}
+            <div class="login-item">
+                user: {{ login.username }} | pass: {{ login.password }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if data.commands %}
+        <div class="section-title">⌨️ Commands</div>
+        <div class="command-list">
+            {% for cmd in data.commands %}
+            <div class="command-item">$ {{ cmd }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="no-data">
+        No attackers yet... waiting for victims 🍯
+    </div>
+{% endif %}
+
+<!-- Auto refresh every 30 seconds -->
+<script>
+    setTimeout(() => location.reload(), 30000);
+</script>
+
+</body>
+</html>
